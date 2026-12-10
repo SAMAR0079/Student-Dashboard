@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="studentApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Productivity Dashboard</title>
+  <meta name="description" content="A modern, calm, and responsive productivity dashboard for college students to manage tasks, timetable, subjects, focus sessions, and academic goals.">
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- AngularJS is bundled locally so the app does not depend on a CDN. -->
+  <script src="assets/angular.min.js"></script>
+  <script src="config.js"></script>
+  <script src="dashboard-services.js"></script>
+</head>
+<body ng-controller="DashboardController">
+
+  <!-- Mobile Top Bar -->
+  <header class="mobile-top-bar" ng-if="currentSection !== 'landing'">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="brand-icon" style="width:32px; height:32px; font-size:16px;">🎓</div>
+      <h2 style="font-size:15px; font-weight:700; color:var(--text-primary);">StudentHub</h2>
+    </div>
+    <div class="profile-avatar" style="width:32px; height:32px; font-size:12px;" ng-click="openAuthModal('login')">
+      {{ currentUser.name.charAt(0) }}
+    </div>
+  </header>
+
+  <section class="landing-page" ng-if="currentSection === 'landing'">
+    <div class="landing-nav">
+      <a class="landing-brand" href="#/landing" aria-label="StudentHub home">
+        <span class="landing-brand-icon">S</span> StudentHub
+      </a>
+      <button class="btn-secondary landing-login" type="button" ng-click="openAuthModal('login')">Log in</button>
+    </div>
+    <main class="landing-content">
+      <div class="landing-copy">
+        <span class="landing-eyebrow">YOUR SEMESTER, IN SYNC</span>
+        <h1>Make room for<br><span>your best work.</span></h1>
+        <p>Plan your classes, keep track of assignments, and build a study routine that feels manageable.</p>
+        <div class="landing-actions">
+          <button class="btn-primary landing-cta" type="button" ng-click="openAuthModal('register')">Create your account <span aria-hidden="true">→</span></button>
+          <button class="landing-text-link" type="button" ng-click="openAuthModal('login')">Already registered? Log in</button>
+        </div>
+        <div class="landing-features" aria-label="Dashboard features">
+          <div><span>✓</span> Plan your week</div>
+          <div><span>✓</span> Track assignments</div>
+          <div><span>✓</span> Focus on what matters</div>
+        </div>
+      </div>
+      <aside class="landing-showcase" aria-label="A preview of the StudentHub study planner">
+        <div class="showcase-orbit showcase-orbit-one"></div>
+        <div class="showcase-orbit showcase-orbit-two"></div>
+        <div class="showcase-window">
+          <div class="showcase-window-top"><span class="showcase-mark">S</span><span>YOUR STUDY SPACE</span><span class="showcase-live"><i></i> IN SYNC</span></div>
+          <div class="showcase-greeting"><div><small>MONDAY · THIS WEEK</small><h2>A little more in balance.</h2></div><span class="showcase-spark" aria-hidden="true">✳</span></div>
+          <div class="showcase-progress"><div><span>Weekly focus</span><strong>On your way</strong></div><div class="showcase-progress-track"><span></span></div><small>Steady progress adds up.</small></div>
+          <div class="showcase-agenda"><div class="showcase-agenda-title"><strong>On the agenda</strong><span>Today</span></div><div class="showcase-agenda-row"><span class="agenda-time">09:00</span><i class="agenda-dot agenda-dot-sage"></i><span><b>Make a study plan</b><small>Start with one clear priority</small></span></div><div class="showcase-agenda-row"><span class="agenda-time">11:30</span><i class="agenda-dot agenda-dot-peach"></i><span><b>Focused study session</b><small>Take it one session at a time</small></span></div></div>
+        </div>
+        <div class="showcase-note"><span class="showcase-note-icon">✓</span><span><b>Small steps count</b><small>Your week, without the overwhelm</small></span></div>
+        <div class="landing-demo-card" ng-if="seedMode">
+          <div class="demo-card-top"><span class="demo-status-dot"></span> TRY THE LIVE DEMO</div>
+          <h2>Take it for a spin.</h2>
+          <p>Explore the dashboard with this sample account. Demo changes stay in this browser session.</p>
+          <div class="demo-credential"><span>Email</span><strong>alex.morgan@college.edu</strong></div>
+          <div class="demo-credential"><span>Password</span><strong>password123</strong></div>
+          <button class="btn-primary demo-login-button" type="button" ng-click="useDemoCredentials()">Open the live demo <span aria-hidden="true">→</span></button>
+        </div>
+      </aside>
+    </main>
+    <section class="landing-info" aria-labelledby="landing-info-title">
+      <div class="landing-info-heading">
+        <span class="landing-eyebrow">BUILT FOR STUDENT LIFE</span>
+        <h2 id="landing-info-title">Your semester, all in one place.</h2>
+        <p>StudentHub brings your study plans and day-to-day academic work together, so it’s easier to see what needs your attention.</p>
+      </div>
+      <div class="landing-info-grid">
+        <article class="landing-info-card">
+          <span class="landing-info-icon">01</span>
+          <h3>Plan your time</h3>
+          <p>Keep your class timetable and upcoming events close at hand.</p>
+        </article>
+        <article class="landing-info-card">
+          <span class="landing-info-icon">02</span>
+          <h3>Stay on top of work</h3>
+          <p>Organize assignments, notes, subjects, and academic goals in one dashboard.</p>
+        </article>
+        <article class="landing-info-card">
+          <span class="landing-info-icon">03</span>
+          <h3>Make focus time count</h3>
+          <p>Use focus sessions and study tracking to build a routine that works for you.</p>
+        </article>
+      </div>
+    </section>
+    <footer class="landing-footer"><span>StudentHub</span><span>Small steps. Steady progress.</span></footer>
+  </section>
+
+  <div class="app-layout" ng-if="currentSection !== 'landing'">
+    <!-- ==========================================================================
+         SIDEBAR NAVIGATION
+         ========================================================================== -->
+    <aside class="sidebar" id="main-sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🎓</div>
+        <div class="brand-info">
+          <h2>StudentHub</h2>
+          <span>Productivity Suite</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Navigation">
+        <button id="nav-dashboard" class="nav-item" ng-class="{'active': currentSection === 'dashboard'}" ng-click="setSection('dashboard')">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+          Dashboard
+        </button>
+
+        <button id="nav-tasks" class="nav-item" ng-class="{'active': currentSection === 'tasks'}" ng-click="setSection('tasks')">
+          <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path></svg>
+          Tasks
+        </button>
+
+        <button id="nav-calendar" class="nav-item" ng-class="{'active': currentSection === 'calendar'}" ng-click="setSection('calendar')">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          Calendar
+        </button>
+
+        <button id="nav-timetable" class="nav-item" ng-class="{'active': currentSection === 'timetable'}" ng-click="setSection('timetable')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Timetable
+        </button>
+
+        <button id="nav-subjects" class="nav-item" ng-class="{'active': currentSection === 'subjects'}" ng-click="setSection('subjects')">
+          <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          Subjects
+        </button>
+
+        <button id="nav-notes" class="nav-item" ng-class="{'active': currentSection === 'notes'}" ng-click="setSection('notes')">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          Notes
+        </button>
+
+        <button id="nav-goals" class="nav-item" ng-class="{'active': currentSection === 'goals'}" ng-click="setSection('goals')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+          Goals
+        </button>
+
+        <button id="nav-productivity" class="nav-item" ng-class="{'active': currentSection === 'productivity'}" ng-click="setSection('productivity')">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          Productivity
+        </button>
+
+        <button id="nav-focus" class="nav-item" ng-class="{'active': currentSection === 'focus'}" ng-click="setSection('focus')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+          Focus Mode
+        </button>
+
+        <button id="nav-settings" class="nav-item" ng-class="{'active': currentSection === 'settings'}" ng-click="setSection('settings')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          Settings
+        </button>
+      </nav>
+
+      <!-- Profile Card -->
+      <div class="sidebar-profile">
+        <div class="profile-card" ng-click="openAuthModal('login')">
+          <div class="profile-avatar">{{ currentUser.name.charAt(0) }}</div>
+          <div class="profile-meta">
+            <h4>{{ currentUser.name }}</h4>
+            <p>{{ currentUser.course }}</p>
+          </div>
+        </div>
+        <button class="profile-btn" title="Sign In / Register" ng-click="openAuthModal('login')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         MAIN CONTENT REGION
+         ========================================================================== -->
+    <main class="main-wrapper" id="main-content">
+      <!-- Top Greeting Bar -->
+      <header class="top-header">
+        <div class="greeting-block">
+          <h1>{{ greeting }}</h1>
+          <p class="greeting-sub">Let's make today productive and stress-free.</p>
+        </div>
+
+        <div class="header-right">
+          <div class="date-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>{{ today | date:'fullDate' }}</span>
+          </div>
+          <button class="btn-primary" id="btn-quick-focus" ng-click="setSection('focus')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            Quick Focus
+          </button>
+        </div>
+      </header>
+
+      <!-- Motivational Quote Banner -->
+      <div class="quote-banner">
+        <div class="quote-content">
+          <span class="quote-icon">“</span>
+          <span class="quote-text">{{ currentQuote.text }}</span>
+          <span class="quote-author">— {{ currentQuote.author }}</span>
+        </div>
+        <button class="refresh-quote-btn" id="btn-refresh-quote" ng-click="refreshQuote()" title="New Quote">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        </button>
+      </div>
+
+      <div class="app-status app-loading" ng-if="isLoading" role="status" aria-live="polite">
+        Loading dashboard data...
+      </div>
+      <div class="app-status app-error" ng-if="dataError" role="alert">
+        <span>{{ dataError }}</span>
+        <button type="button" ng-click="refreshAllData()">Retry</button>
+      </div>
+      <div class="app-status app-seed" ng-if="seedMode">
+        Demo seed mode is active. Changes are stored only in this browser session.
+      </div>
+
+      <!-- ==========================================================================
+           SECTION: DASHBOARD OVERVIEW
+           ========================================================================== -->
+      <section id="section-dashboard" ng-show="currentSection === 'dashboard'">
+        <!-- Four Summary Cards -->
+        <div class="summary-cards-grid">
+          <!-- Card 1: Today's Tasks -->
+          <div class="summary-card card-tasks" id="card-tasks-summary">
+            <div class="card-header">
+              <span class="card-title">Today's Tasks</span>
+              <div class="card-icon-wrap icon-tasks">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              </div>
+            </div>
+            <div class="card-value">{{ summary.totalTasks }} Tasks</div>
+            <div class="card-subtitle">
+              <span class="badge-tag tag-green">{{ summary.completedTasks }} Completed</span>
+              <span>on schedule</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Study Time -->
+          <div class="summary-card card-study" id="card-study-summary">
+            <div class="card-header">
+              <span class="card-title">Study Time</span>
+              <div class="card-icon-wrap icon-study">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              </div>
+            </div>
+            <div class="card-value">{{ summary.todayStudyFormatted }}</div>
+            <div class="card-subtitle">
+              <span class="badge-tag tag-blue">Today</span>
+              <span>target 4h 00m</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Attendance -->
+          <div class="summary-card card-attendance" id="card-attendance-summary">
+            <div class="card-header">
+              <span class="card-title">Attendance</span>
+              <div class="card-icon-wrap icon-attendance">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              </div>
+            </div>
+            <div class="card-value">{{ summary.overallAttendance }}%</div>
+            <div class="card-subtitle">
+              <span class="badge-tag tag-amber">Overall</span>
+              <span>above 75% cutoff</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Productivity Streak -->
+          <div class="summary-card card-streak" id="card-streak-summary">
+            <div class="card-header">
+              <span class="card-title">Productivity Streak</span>
+              <div class="card-icon-wrap icon-streak">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2c.5 3 2 4 4 6 2 2 3 5 2 8a7 7 0 0 1-13.6-2c.2-3 2.6-5.5 3.6-7 .5 2 1.5 3 3 3 0-3 1-5 1-8z"></path></svg>
+              </div>
+            </div>
+            <div class="card-value">{{ summary.streakDays }} Days 🔥</div>
+            <div class="card-subtitle">
+              <span class="badge-tag tag-coral">Keep going!</span>
+              <span>personal best!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Content Grid: Tasks Quickview & Schedule Timeline -->
+        <div style="display:grid; grid-template-columns:1.6fr 1fr; gap:24px;">
+          <!-- Recent Priority Tasks -->
+          <div class="content-card">
+            <div class="section-head">
+              <h2 class="section-title">
+                <span>Priority Tasks</span>
+                <span class="count-badge">{{ tasks.length }} total</span>
+              </h2>
+              <div class="section-actions">
+                <button class="btn-secondary" ng-click="setSection('tasks')">View All</button>
+                <button class="btn-primary" id="btn-dash-add-task" ng-click="openAddTaskModal()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  Add Task
+                </button>
+              </div>
+            </div>
+
+            <div class="tasks-list">
+              <div class="task-item" ng-repeat="task in tasks | limitTo:4" ng-class="{'completed': task.completed}">
+                <div class="task-left">
+                  <div class="custom-checkbox" ng-class="{'checked': task.completed}" ng-click="task.completed = !task.completed; toggleTaskComplete(task)">
+                    <svg ng-show="task.completed" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </div>
+                  <div class="task-details">
+                    <div class="task-title">{{ task.title }}</div>
+                    <div class="task-meta">
+                      <span class="task-subject">{{ task.subject }}</span>
+                      <span class="priority-badge" ng-class="'priority-' + task.priority.toLowerCase()">{{ task.priority }}</span>
+                      <span ng-if="task.dueDate">📅 Due: {{ task.dueDate }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Today's Classes & Next Deadlines -->
+          <div>
+            <div class="content-card">
+              <div class="section-head">
+                <h2 class="section-title">Today's Classes</h2>
+                <button class="btn-secondary" ng-click="setSection('timetable')">Timetable</button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div class="timetable-slot" style="padding:12px 14px;" ng-repeat="slot in timetable | filter:{day:'Monday'} | limitTo:3" ng-class="{'current-class': isCurrentClass(slot), 'break-slot': slot.isBreak}">
+                  <div class="slot-info">
+                    <div class="slot-subject" style="font-size:13px;">{{ slot.subject }}</div>
+                    <div class="slot-room">{{ slot.time }} • {{ slot.room }}</div>
+                  </div>
+                  <span class="slot-status-pill status-live" ng-if="isCurrentClass(slot)">LIVE NOW</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Academic Goals Snippet -->
+            <div class="content-card" style="margin-bottom:0;">
+              <div class="section-head">
+                <h2 class="section-title">Weekly Goals</h2>
+                <button class="btn-secondary" ng-click="setSection('goals')">View</button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div ng-repeat="goal in goals | limitTo:2">
+                  <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:5px;">
+                    <span>{{ goal.title }}</span>
+                    <span>{{ goal.progress }}%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:{{ goal.progress }}%; background:var(--sage-green);"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           SECTION: TASKS MANAGEMENT
+           ========================================================================== -->
+      <section id="section-tasks" ng-show="currentSection === 'tasks'">
+        <div class="content-card">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span>Task Management</span>
+              <span class="count-badge">{{ (tasks | filter:filterTaskPredicate).length }} Tasks</span>
+            </h2>
+            <div class="section-actions">
+              <button class="btn-primary" id="btn-add-task" ng-click="openAddTaskModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                New Task
+              </button>
+            </div>
+          </div>
+
+          <!-- Toolbar: Search & Filters -->
+          <div class="tasks-toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="task-search-input" placeholder="Search tasks or subjects..." ng-model="taskSearch">
+            </div>
+
+            <div class="filter-pills">
+              <button class="filter-pill" id="filter-all" ng-class="{'active': taskFilter === 'all'}" ng-click="taskFilter = 'all'">All</button>
+              <button class="filter-pill" id="filter-today" ng-class="{'active': taskFilter === 'today'}" ng-click="taskFilter = 'today'">Due Today</button>
+              <button class="filter-pill" id="filter-pending" ng-class="{'active': taskFilter === 'pending'}" ng-click="taskFilter = 'pending'">Pending</button>
+              <button class="filter-pill" id="filter-completed" ng-class="{'active': taskFilter === 'completed'}" ng-click="taskFilter = 'completed'">Completed</button>
+              <button class="filter-pill" id="filter-high" ng-class="{'active': taskFilter === 'high'}" ng-click="taskFilter = 'high'">High Priority</button>
+            </div>
+          </div>
+
+          <!-- Task Items List -->
+          <div class="tasks-list">
+            <div class="task-item" ng-repeat="task in tasks | filter:filterTaskPredicate" ng-class="{'completed': task.completed}">
+              <div class="task-left">
+                <div class="custom-checkbox" id="task-check-{{ $index }}" ng-class="{'checked': task.completed}" ng-click="task.completed = !task.completed; toggleTaskComplete(task)">
+                  <svg ng-show="task.completed" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <div class="task-details">
+                  <div class="task-title">{{ task.title }}</div>
+                  <div class="task-meta">
+                    <span class="task-subject">{{ task.subject }}</span>
+                    <span class="priority-badge" ng-class="'priority-' + task.priority.toLowerCase()">{{ task.priority }}</span>
+                    <span ng-if="task.dueDate">📅 {{ task.dueDate }}</span>
+                    <span class="badge-tag" ng-class="{'tag-green': task.completed, 'tag-amber': !task.completed}">{{ task.status }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="task-actions">
+                <button class="btn-icon" title="Edit Task" ng-click="openEditTaskModal(task)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </button>
+                <button class="btn-icon" title="Delete Task" ng-click="deleteTask(task._id)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <div ng-if="(tasks | filter:filterTaskPredicate).length === 0" style="text-align:center; padding:40px 20px; color:var(--text-tertiary);">
+              <p style="font-size:15px; margin-bottom:8px;">No tasks found matching your criteria.</p>
+              <button class="btn-primary" ng-click="openAddTaskModal()">Add Your First Task</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           SECTION: TIMETABLE
+           ========================================================================== -->
+      <section id="section-timetable" ng-show="currentSection === 'timetable'">
+        <div class="content-card">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span>Weekly Timetable</span>
+              <span class="count-badge">{{ selectedDay }}</span>
+            </h2>
+            <div class="section-actions">
+              <button class="btn-primary" id="btn-add-class" ng-click="openAddTimetableModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add Class Slot
+              </button>
+            </div>
+          </div>
+
+          <!-- Day Selection Tabs -->
+          <div class="timetable-days">
+            <button class="day-tab" ng-repeat="day in weekDays" ng-class="{'active': selectedDay === day}" ng-click="setDay(day)">
+              {{ day }}
+            </button>
+          </div>
+
+          <!-- Timetable Slots -->
+          <div class="timetable-grid">
+            <div class="timetable-slot" ng-repeat="slot in timetable | filter:{day: selectedDay}" ng-class="{'current-class': isCurrentClass(slot), 'break-slot': slot.isBreak}">
+              <div class="slot-time">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>{{ slot.time }}</span>
+              </div>
+
+              <div class="slot-info">
+                <div class="slot-subject">{{ slot.subject }}</div>
+                <div class="slot-room">{{ slot.room }}</div>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="slot-status-pill status-live" ng-if="isCurrentClass(slot)">CURRENT CLASS</span>
+                <span class="badge-tag tag-blue" ng-if="slot.isBreak">RECESS</span>
+                <button class="btn-icon" title="Remove Entry" ng-click="deleteTimetableEntry(slot._id)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Empty Timetable state -->
+            <div ng-if="(timetable | filter:{day: selectedDay}).length === 0" style="text-align:center; padding:40px; color:var(--text-tertiary);">
+              No classes scheduled for {{ selectedDay }}. Enjoy your study or rest!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           SECTION: INTERACTIVE CALENDAR
+           ========================================================================== -->
+      <section id="section-calendar" ng-show="currentSection === 'calendar'">
+        <div class="content-card">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span>Interactive Academic Calendar</span>
+              <span class="count-badge">{{ events.length }} Events</span>
+            </h2>
+            <div class="section-actions">
+              <button class="btn-primary" id="btn-add-event" ng-click="openAddEventModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add Event
+              </button>
+            </div>
+          </div>
+
+          <!-- Month & Year Controls -->
+          <div class="calendar-controls">
+            <div class="current-month-display">{{ calMonthName }}</div>
+            <div class="cal-nav-buttons">
+              <button class="btn-secondary" ng-click="prevMonth()">◀ Prev</button>
+              <button class="btn-secondary" ng-click="calDate = today; buildCalendar()">Today</button>
+              <button class="btn-secondary" ng-click="nextMonth()">Next ▶</button>
+            </div>
+          </div>
+
+          <!-- Day Headers -->
+          <div class="calendar-grid">
+            <div class="cal-header-day">Sun</div>
+            <div class="cal-header-day">Mon</div>
+            <div class="cal-header-day">Tue</div>
+            <div class="cal-header-day">Wed</div>
+            <div class="cal-header-day">Thu</div>
+            <div class="cal-header-day">Fri</div>
+            <div class="cal-header-day">Sat</div>
+          </div>
+
+          <!-- Calendar Days Grid -->
+          <div ng-repeat="week in calWeeks" class="calendar-grid" style="margin-top:6px;">
+            <div class="cal-date-cell" ng-repeat="cell in week" ng-class="{'other-month': cell.isOther, 'today': cell.isToday, 'selected': selectedDateStr === cell.dateStr}" ng-click="onSelectCalDay(cell)">
+              <div class="cal-cell-header">
+                <span class="cal-cell-num">{{ cell.num }}</span>
+                <span ng-if="cell.events && cell.events.length" style="font-size:10px; color:var(--soft-amber); font-weight:700;">●</span>
+              </div>
+
+              <!-- Events & Due Tasks inside cell -->
+              <div class="cal-events-list">
+                <div class="cal-event-pill" ng-repeat="evt in cell.events | limitTo:2" ng-class="'pill-' + evt.type">
+                  {{ evt.title }}
+                </div>
+                <div class="cal-event-pill pill-task" ng-repeat="tsk in cell.tasks | limitTo:1">
+                  Due: {{ tsk.title }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Day Detailed Events Inspector -->
+          <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--border-subtle);" ng-if="selectedDateStr">
+            <h3 style="font-size:16px; font-weight:700; margin-bottom:12px;">Events on {{ selectedDateStr }}</h3>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div ng-repeat="evt in dayEvents" style="display:flex; justify-content:space-between; align-items:center; background:var(--card-subtle); padding:10px 14px; border-radius:var(--radius-md);">
+                <div>
+                  <span class="badge-tag" ng-class="'tag-' + (evt.type === 'exam' ? 'coral' : 'blue')">{{ evt.type | uppercase }}</span>
+                  <strong style="margin-left:8px; font-size:14px;">{{ evt.title }}</strong>
+                  <span style="color:var(--text-tertiary); font-size:12px; margin-left:8px;">at {{ evt.time }}</span>
+                </div>
+                <button class="btn-icon" ng-click="deleteEvent(evt._id)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </div>
+              <div ng-if="dayEvents.length === 0" style="color:var(--text-tertiary); font-size:13px;">No events logged for this date. Click "+ Add Event" above to schedule an exam, assignment, or task.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           SECTION: SUBJECTS
+           ========================================================================== -->
+      <section id="section-subjects" ng-show="currentSection === 'subjects'">
+        <div class="content-card">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span>Academic Subjects</span>
+              <span class="count-badge">{{ subjects.length }} Courses</span>
+            </h2>
+            <div class="section-actions">
+              <button class="btn-primary" id="btn-add-subject" ng-click="openAddSubjectModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add Subject
+              </button>
+            </div>
+          </div>
+
+          <!-- Subjects Grid -->
+          <div class="subjects-grid">
+            <div class="subject-card" ng-repeat="subj in subjects">
+              <div class="subject-accent-bar" style="background:{{ subj.color }};"></div>
+
+              <div class="subject-top">
+                <div>
+                  <h3 class="subject-name">{{ subj.name }}</h3>
+                  <span class="badge-tag tag-blue">College Core</span>
+                </div>
+                <div style="display:flex; gap:4px;">
+                  <button class="btn-icon" title="Edit" ng-click="openEditSubjectModal(subj)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  </button>
+                  <button class="btn-icon" title="Delete" ng-click="deleteSubject(subj._id)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Metrics -->
+              <div class="subject-metrics-grid">
+                <div class="metric-box">
+                  <div class="metric-label">Attendance</div>
+                  <div class="metric-val" style="color:{{ subj.attendance >= 75 ? 'var(--sage-green)' : 'var(--soft-coral)' }};">
+                    {{ subj.attendance }}%
+                  </div>
+                  <div class="metric-controls">
+                    <button class="step-btn" title="Decrease" ng-click="adjustAttendance(subj, -2)">-</button>
+                    <button class="step-btn" title="Increase" ng-click="adjustAttendance(subj, +2)">+</button>
+                    <span style="font-size:10px; color:var(--text-tertiary); margin-left:4px;">log class</span>
+                  </div>
+                </div>
+
+                <div class="metric-box">
+                  <div class="metric-label">Pending Work</div>
+                  <div class="metric-val">{{ subj.pendingAssignments }}</div>
+                  <span style="font-size:11px; color:var(--text-secondary);">Assignments pending</span>
+                </div>
+              </div>
+
+              <!-- Study Progress Bar -->
+              <div class="progress-bar-wrap">
+                <div class="progress-header">
+                  <span>Study Progress</span>
+                  <span>{{ subj.studyProgress }}%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:{{ subj.studyProgress }}%; background:{{ subj.color }};"></div>
+                </div>
+              </div>
+
+              <div class="subject-footer">
+                <span>🗓 Upcoming Exam: <strong>{{ subj.upcomingExam }}</strong></span>
+                <span class="badge-tag" ng-class="{'tag-green': subj.attendance >= 75, 'tag-coral': subj.attendance < 75}">
+                  {{ subj.attendance >= 75 ? 'Safe Attendance' : 'Attendance Alert' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           SECTION: NOTES
+           ========================================================================== -->
+      <section id="section-notes" ng-show="currentSection === 'notes'">
+        <div class="content-card">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span>Study Notes & Revision Snippets</span>
+              <span class="count-badge">{{ notes.length }} Notes</span>
+            </h2>
+            <div class="section-actions">
+              <button class="btn-primary" id="btn-add-note" ng-click="openAddNoteModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Create Note
+              </button>
+            </div>
+          </div>
+
+          <!-- Notes Toolbar -->
+          <div class="tasks-toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="note-search-input" placeholder="Search notes or keywords..." ng-model="noteSearch">
+            </div>
+          </div>
+
+          <!-- Notes Grid -->
+          <div class="notes-grid">
+            <div class="note-card" ng-repeat="note in notes | filter:noteSearch" ng-class="{'pinned': note.isPinned}">
+              <div class="note-header">
+                <h4 class="note-title">{{ note.title }}</h4>
+                <button class="pin-icon" ng-class="{'active': note.isPinned}" ng-click="togglePinNote(note)" title="{{ note.isPinned ? 'Unpin' : 'Pin to top' }}">
+                  📌
+                </button>
+              </div>
+
+              <div class="note-content">{{ note.content }}</div>
+
+              <div class="note-footer">
+                <span class="badge-tag tag-blue">{{ note.subject }}</span>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn-icon" title="Edit" ng-click="openEditNoteModal(note)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  </button>
+                  <button class="btn-icon" title="Delete" ng-click="deleteNote(note._id)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           SECTION: GOALS
+           ========================================================================== -->
+      <section id="section-goals" ng-show="currentSection === 'goals'">
+        <div class="content-card">
+          <div class="section-head">
+            <h2 class="section-title">
+              <span>Goal Tracker</span>
+              <span class="count-badge">{{ (goals | filter:(goalTypeFilter === 'all' ? '' : {type: goalTypeFilter})).length }} Active</span>
+            </h2>
+            <div class="section-actions">
+              <button class="btn-primary" id="btn-add-goal" ng-click="openAddGoalModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                New Goal
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Tabs -->
+          <div class="goals-tabs">
+            <button class="filter-pill" ng-class="{'active': goalTypeFilter === 'all'}" ng-click="goalTypeFilter = 'all'">All Goals</button>
+            <button class="filter-pill" ng-class="{'active': goalTypeFilter === 'daily'}" ng-click="goalTypeFilter = 'daily'">Daily</button>
+            <button class="filter-pill" ng-class="{'active': goalTypeFilter === 'weekly'}" ng-click="goalTypeFilter = 'weekly'">Weekly</button>
+            <button class="filter-pill" ng-class="{'active': goalTypeFilter === 'monthly'}" ng-click="goalTypeFilter = 'monthly'">Monthly</button>
+          </div>
+
+          <!-- Goal Cards List -->
+          <div class="goals-list">
+            <div class="goal-card" ng-repeat="goal in goals | filter:(goalTypeFilter === 'all' ? '' : {type: goalTypeFilter})">
+              <div class="goal-top">
+                <div>
+                  <span class="badge-tag tag-green" style="text-transform:uppercase; margin-bottom:4px; display:inline-block;">{{ goal.type }} Goal</span>
+                  <div class="goal-title">{{ goal.title }}</div>
+                </div>
+                <div class="goal-deadline">
+                  <span>🎯 Target: <strong>{{ goal.deadline }}</strong></span>
+                  <button class="btn-icon" style="margin-left:10px;" ng-click="deleteGoal(goal._id)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Progress bar with quick adjustments -->
+              <div class="goal-progress-row">
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:{{ goal.progress }}%; background:var(--sage-green);"></div>
+                </div>
+                <strong style="font-size:14px; min-width:44px; text-align:right;">{{ goal.progress }}%</strong>
+
+                <div class="goal-step-buttons">
+                  <button class="step-btn" title="Decrease Progress" ng-click="adjustGoalProgress(goal, -10)">-10%</button>
+                  <button class="step-btn" title="Increase Progress" ng-click="adjustGoalProgress(goal, +10)">+10%</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           SECTION: PRODUCTIVITY ANALYTICS
+           ========================================================================== -->
+      <section id="section-productivity" ng-show="currentSection === 'productivity'">
+        <div class="content-card">
+          <div class="section-head">
+            <h2 class="section-title">Productivity & Study Analytics</h2>
+            <button class="btn-secondary" ng-click="refreshAllData()">Refresh Stats</button>
+          </div>
+
+          <div class="productivity-layout">
+            <!-- Weekly Study Hours Chart -->
+            <div class="study-chart-card">
+              <div class="chart-header">
+                <div>
+                  <h3 style="font-size:16px; font-weight:700;">Weekly Study Hours</h3>
+                  <p style="font-size:12px; color:var(--text-tertiary);">Hours logged per day this week</p>
+                </div>
+                <span class="badge-tag tag-green">Avg 3.5h / day</span>
+              </div>
+
+              <div class="chart-bars-wrap">
+                <div class="chart-col">
+                  <div class="chart-bar-outer">
+                    <div class="chart-bar-inner" style="height:70%;"></div>
+                  </div>
+                  <span class="chart-day-label">Mon</span>
+                </div>
+                <div class="chart-col">
+                  <div class="chart-bar-outer">
+                    <div class="chart-bar-inner" style="height:80%;"></div>
+                  </div>
+                  <span class="chart-day-label">Tue</span>
+                </div>
+                <div class="chart-col">
+                  <div class="chart-bar-outer">
+                    <div class="chart-bar-inner" style="height:65%;"></div>
+                  </div>
+                  <span class="chart-day-label">Wed</span>
+                </div>
+                <div class="chart-col">
+                  <div class="chart-bar-outer">
+                    <div class="chart-bar-inner" style="height:90%;"></div>
+                  </div>
+                  <span class="chart-day-label">Thu</span>
+                </div>
+                <div class="chart-col">
+                  <div class="chart-bar-outer">
+                    <div class="chart-bar-inner" style="height:68%;"></div>
+                  </div>
+                  <span class="chart-day-label">Fri</span>
+                </div>
+                <div class="chart-col">
+                  <div class="chart-bar-outer">
+                    <div class="chart-bar-inner" style="height:50%;"></div>
+                  </div>
+                  <span class="chart-day-label">Sat</span>
+                </div>
+                <div class="chart-col">
+                  <div class="chart-bar-outer">
+                    <div class="chart-bar-inner" style="height:68%;"></div>
+                  </div>
+                  <span class="chart-day-label">Sun</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subject Study Time & Task Completion Ratio -->
+            <div>
+              <div class="content-card" style="margin-bottom:16px;">
+                <h3 style="font-size:15px; font-weight:700; margin-bottom:14px;">Subject Study Distribution</h3>
+                <div class="subject-hours-list">
+                  <div class="subject-hour-row">
+                    <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600;">
+                      <span>Digital Image Processing</span>
+                      <span>85 mins</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width:40%; background:var(--sage-green);"></div></div>
+                  </div>
+                  <div class="subject-hour-row">
+                    <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600;">
+                      <span>Internet Programming</span>
+                      <span>60 mins</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width:30%; background:var(--muted-blue);"></div></div>
+                  </div>
+                  <div class="subject-hour-row">
+                    <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600;">
+                      <span>Software Engineering</span>
+                      <span>45 mins</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width:20%; background:var(--soft-amber);"></div></div>
+                  </div>
+                  <div class="subject-hour-row">
+                    <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600;">
+                      <span>Computer Networks</span>
+                      <span>15 mins</span>
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width:10%; background:var(--soft-coral);"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="content-card" style="margin-bottom:0;">
+                <h3 style="font-size:15px; font-weight:700; margin-bottom:10px;">Task Completion Status</h3>
+                <div style="display:flex; justify-content:space-around; text-align:center; padding:10px 0;">
+                  <div>
+                    <div style="font-size:24px; font-weight:800; color:var(--sage-green);">{{ summary.completedTasks }}</div>
+                    <div style="font-size:12px; color:var(--text-tertiary);">Completed</div>
+                  </div>
+                  <div style="border-right:1px solid var(--border-color);"></div>
+                  <div>
+                    <div style="font-size:24px; font-weight:800; color:var(--soft-coral);">{{ summary.totalTasks - summary.completedTasks }}</div>
+                    <div style="font-size:12px; color:var(--text-tertiary);">Pending</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           SECTION: FOCUS MODE (POMODORO TIMER)
+           ========================================================================== -->
+      <section id="section-focus" ng-show="currentSection === 'focus'">
+        <div class="content-card">
+          <div class="focus-container">
+            <h2 style="font-size:24px; font-weight:700; margin-bottom:6px;">Pomodoro Focus Timer</h2>
+            <p style="font-size:14px; color:var(--text-secondary); margin-bottom:24px;">
+              Maintain deep study focus and eliminate distractions.
+            </p>
+
+            <!-- Mode Selector -->
+            <div class="focus-modes">
+              <button class="mode-btn" id="mode-focus" ng-class="{'active': focusMode === 'focus'}" ng-click="setFocusMode('focus')">25 min Focus</button>
+              <button class="mode-btn" id="mode-short" ng-class="{'active': focusMode === 'shortBreak'}" ng-click="setFocusMode('shortBreak')">5 min Break</button>
+              <button class="mode-btn" id="mode-long" ng-class="{'active': focusMode === 'longBreak'}" ng-click="setFocusMode('longBreak')">15 min Long Break</button>
+            </div>
+
+            <!-- Subject Target Selector -->
+            <div style="margin-bottom:24px;" ng-show="focusMode === 'focus'">
+              <label style="font-size:12px; font-weight:600; color:var(--text-secondary); margin-right:8px;">Focus Target Subject:</label>
+              <select class="form-control" style="width:auto; display:inline-block;" ng-model="focusSubject">
+                <option ng-repeat="s in subjects" value="{{ s.name }}">{{ s.name }}</option>
+              </select>
+            </div>
+
+            <!-- Circular SVG Countdown -->
+            <div class="timer-circle-wrap">
+              <svg class="timer-svg" viewBox="0 0 260 260">
+                <circle class="timer-bg-circle" cx="130" cy="130" r="115"></circle>
+                <circle class="timer-progress-circle" cx="130" cy="130" r="115"
+                        stroke-dasharray="722.56"
+                        stroke-dashoffset="{{ getTimerStrokeDashoffset() }}"></circle>
+              </svg>
+              <div class="timer-inner-content">
+                <div class="timer-digits" id="timer-display">{{ getTimerDisplay() }}</div>
+                <div class="timer-label">{{ focusMode === 'focus' ? 'DEEP STUDY' : 'REST & RECHARGE' }}</div>
+              </div>
+            </div>
+
+            <!-- Timer Action Buttons -->
+            <div class="timer-controls">
+              <button class="btn-timer-primary" id="btn-start-timer" ng-click="startTimer()" ng-if="!timerRunning">START</button>
+              <button class="btn-timer-primary" id="btn-pause-timer" style="background:var(--soft-amber);" ng-click="pauseTimer()" ng-if="timerRunning">PAUSE</button>
+              <button class="btn-timer-secondary" id="btn-reset-timer" ng-click="resetTimer()">RESET</button>
+            </div>
+
+            <p style="font-size:12px; color:var(--text-tertiary);">
+              A soft gentle chime will play when your session finishes, and completed study time will automatically be added to your dashboard!
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================================================
+           SECTION: SETTINGS & STUDENT PROFILE
+           ========================================================================== -->
+      <section id="section-settings" ng-show="currentSection === 'settings'">
+        <div class="content-card">
+          <div class="section-head">
+            <h2 class="section-title">Student Profile & Settings</h2>
+          </div>
+
+          <div style="max-width:640px;">
+            <div style="display:flex; align-items:center; gap:16px; margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--border-subtle);">
+              <div class="profile-avatar" style="width:56px; height:56px; font-size:20px;">{{ currentUser.name.charAt(0) }}</div>
+              <div>
+                <h3 style="font-size:18px; font-weight:700;">{{ currentUser.name }}</h3>
+                <p style="color:var(--text-secondary); font-size:13px;">{{ currentUser.email }}</p>
+                <p style="color:var(--muted-blue); font-size:12px; font-weight:600;">{{ currentUser.course }} • {{ currentUser.semester }}</p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">College / University</label>
+              <input type="text" class="form-control" ng-model="currentUser.college" readonly>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Course & Semester</label>
+              <input type="text" class="form-control" value="{{ currentUser.course }} ({{ currentUser.semester }})" readonly>
+            </div>
+
+            <div style="margin-top:32px; padding-top:20px; border-top:1px solid var(--border-subtle);">
+              <h4 style="font-size:15px; font-weight:700; margin-bottom:8px;">Viva Demonstration Controls</h4>
+              <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">
+                Reset all MongoDB collections and local storage to initial pre-seeded sample data (Digital Image Processing, Internet Programming, etc.).
+              </p>
+              <button class="btn-secondary" ng-click="showToast('Database reset to initial college sample data'); refreshAllData()">
+                ↺ Reset Sample Viva Data
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" ng-if="currentSection !== 'landing'">
+    <div class="bottom-nav-item" ng-class="{'active': currentSection === 'dashboard'}" ng-click="setSection('dashboard')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+      <span>Home</span>
+    </div>
+    <div class="bottom-nav-item" ng-class="{'active': currentSection === 'tasks'}" ng-click="setSection('tasks')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"></path></svg>
+      <span>Tasks</span>
+    </div>
+    <div class="bottom-nav-item" ng-class="{'active': currentSection === 'timetable'}" ng-click="setSection('timetable')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      <span>Classes</span>
+    </div>
+    <div class="bottom-nav-item" ng-class="{'active': currentSection === 'focus'}" ng-click="setSection('focus')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+      <span>Focus</span>
+    </div>
+  </nav>
+
+  <!-- ==========================================================================
+       MODALS
+       ========================================================================== -->
+
+  <!-- 1. Task Modal (Add & Edit) -->
+  <div class="modal-backdrop" id="modal-task" ng-if="activeTaskModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">{{ editingTask ? 'Edit Task' : 'Add New Task' }}</h3>
+        <button class="btn-icon" ng-click="closeTaskModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Task Name / Description</label>
+          <input type="text" id="input-task-title" class="form-control" placeholder="e.g. Complete Unit 2 DIP assignment" ng-model="taskForm.title">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <select id="select-task-subject" class="form-control" ng-model="taskForm.subject">
+              <option ng-repeat="s in subjects" value="{{ s.name }}">{{ s.name }}</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Priority</label>
+            <select id="select-task-priority" class="form-control" ng-model="taskForm.priority">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Due Date</label>
+            <input type="date" id="input-task-date" class="form-control" ng-model="taskForm.dueDate">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select id="select-task-status" class="form-control" ng-model="taskForm.status">
+              <option value="To Do">To Do</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" ng-click="closeTaskModal()">Cancel</button>
+        <button class="btn-primary" id="btn-save-task" ng-click="saveTask()">{{ editingTask ? 'Update Task' : 'Create Task' }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Timetable Entry Modal -->
+  <div class="modal-backdrop" id="modal-timetable" ng-if="activeTimetableModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Class Slot</h3>
+        <button class="btn-icon" ng-click="closeTimetableModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Day of the Week</label>
+          <select class="form-control" ng-model="timetableForm.day">
+            <option ng-repeat="d in weekDays" value="{{ d }}">{{ d }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time Slot</label>
+          <input type="text" class="form-control" placeholder="e.g. 09:00 AM - 10:00 AM" ng-model="timetableForm.time">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject / Class</label>
+          <input type="text" class="form-control" placeholder="e.g. Digital Image Processing" ng-model="timetableForm.subject">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Room / Lab</label>
+          <input type="text" class="form-control" placeholder="e.g. Lab 301 / Room 402" ng-model="timetableForm.room">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" ng-click="closeTimetableModal()">Cancel</button>
+        <button class="btn-primary" ng-click="saveTimetableEntry()">Save Slot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Subject Modal (Add & Edit) -->
+  <div class="modal-backdrop" id="modal-subject" ng-if="activeSubjectModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">{{ editingSubject ? 'Edit Subject' : 'Add Subject' }}</h3>
+        <button class="btn-icon" ng-click="closeSubjectModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Subject Name</label>
+          <input type="text" class="form-control" placeholder="e.g. Computer Networks" ng-model="subjectForm.name">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Initial Attendance (%)</label>
+            <input type="number" min="0" max="100" class="form-control" ng-model="subjectForm.attendance">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Study Progress (%)</label>
+            <input type="number" min="0" max="100" class="form-control" ng-model="subjectForm.studyProgress">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Pending Assignments</label>
+            <input type="number" min="0" class="form-control" ng-model="subjectForm.pendingAssignments">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Upcoming Exam Date</label>
+            <input type="text" class="form-control" placeholder="e.g. 15 Sept" ng-model="subjectForm.upcomingExam">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" ng-click="closeSubjectModal()">Cancel</button>
+        <button class="btn-primary" ng-click="saveSubject()">{{ editingSubject ? 'Update Subject' : 'Add Subject' }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Notes Modal -->
+  <div class="modal-backdrop" id="modal-note" ng-if="activeNoteModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">{{ editingNote ? 'Edit Study Note' : 'Create Study Note' }}</h3>
+        <button class="btn-icon" ng-click="closeNoteModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Note Title</label>
+          <input type="text" class="form-control" placeholder="e.g. Formulas for DIP Spatial Filters" ng-model="noteForm.title">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <select class="form-control" ng-model="noteForm.subject">
+            <option ng-repeat="s in subjects" value="{{ s.name }}">{{ s.name }}</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Content / Formula / Key Points</label>
+          <textarea class="form-control" rows="5" placeholder="Write key revision points, exam tips or formulas..." ng-model="noteForm.content"></textarea>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" id="check-pin" ng-model="noteForm.isPinned">
+          <label for="check-pin" style="font-size:13px; font-weight:600; cursor:pointer;">Pin this note to the top</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" ng-click="closeNoteModal()">Cancel</button>
+        <button class="btn-primary" ng-click="saveNote()">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Goals Modal -->
+  <div class="modal-backdrop" id="modal-goal" ng-if="activeGoalModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">{{ editingGoal ? 'Edit Goal' : 'Create Academic Goal' }}</h3>
+        <button class="btn-icon" ng-click="closeGoalModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Goal Title</label>
+          <input type="text" class="form-control" placeholder="e.g. Complete Unit 2 of DIP" ng-model="goalForm.title">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select class="form-control" ng-model="goalForm.type">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Initial Progress (%)</label>
+            <input type="number" min="0" max="100" class="form-control" ng-model="goalForm.progress">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target Deadline</label>
+          <input type="text" class="form-control" placeholder="e.g. 15 September" ng-model="goalForm.deadline">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" ng-click="closeGoalModal()">Cancel</button>
+        <button class="btn-primary" ng-click="saveGoal()">Save Goal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Calendar Event Modal -->
+  <div class="modal-backdrop" id="modal-event" ng-if="activeEventModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Academic Event</h3>
+        <button class="btn-icon" ng-click="closeEventModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Event Title</label>
+          <input type="text" class="form-control" placeholder="e.g. DIP Mid-Term Exam" ng-model="eventForm.title">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Event Type</label>
+            <select class="form-control" ng-model="eventForm.type">
+              <option value="exam">Exam</option>
+              <option value="assignment">Assignment Due</option>
+              <option value="event">Webinar / Seminar</option>
+              <option value="task">Study Sprint</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date</label>
+            <input type="date" class="form-control" ng-model="eventForm.date">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time</label>
+          <input type="text" class="form-control" placeholder="e.g. 10:00 AM" ng-model="eventForm.time">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" ng-click="closeEventModal()">Cancel</button>
+        <button class="btn-primary" ng-click="saveEvent()">Add Event</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Authentication Modal (Login & Registration) -->
+  <div class="modal-backdrop" id="modal-auth" ng-if="activeAuthModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title">{{ authMode === 'login' ? 'Student Sign In' : 'Create Student Account' }}</h3>
+        <button class="btn-icon" ng-click="closeAuthModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; background:var(--card-subtle); padding:4px; border-radius:var(--radius-md); margin-bottom:20px;">
+          <button class="btn-secondary" style="flex:1; border:none;" ng-class="{'btn-primary': authMode === 'login'}" ng-click="authMode = 'login'">Login</button>
+          <button class="btn-secondary" style="flex:1; border:none;" ng-class="{'btn-primary': authMode === 'register'}" ng-click="authMode = 'register'">Register</button>
+        </div>
+
+        <!-- Registration Fields -->
+        <div class="form-group" ng-if="authMode === 'register'">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-control" placeholder="e.g. Alex Morgan" ng-model="authForm.name" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-control" placeholder="student@college.edu" ng-model="authForm.email" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" placeholder="Enter password" ng-model="authForm.password" ng-minlength="8" required>
+        </div>
+
+        <div class="auth-error" role="alert" ng-if="authError">{{ authError }}</div>
+
+        <div class="auth-demo-credentials" ng-if="seedMode && authMode === 'login'">
+          <div><strong>Demo login</strong><span>Seed mode only</span></div>
+          <p>Email: <b>alex.morgan@college.edu</b><br>Password: <b>password123</b></p>
+          <button type="button" class="landing-text-link" ng-click="useDemoCredentials()">Fill demo credentials</button>
+        </div>
+
+        <div ng-if="authMode === 'register'">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Course</label>
+              <input type="text" class="form-control" placeholder="B.Tech Computer Engineering" ng-model="authForm.course">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Semester</label>
+              <input type="text" class="form-control" placeholder="6th Semester" ng-model="authForm.semester">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">College / University</label>
+            <input type="text" class="form-control" placeholder="Engineering Institute of Technology" ng-model="authForm.college">
+          </div>
+        </div>
+
+        <!-- Demo Account Quick Button -->
+        <div style="margin-top:16px; text-align:center;">
+          <button type="button" class="btn-secondary" style="width:100%;" ng-click="useDemoUser()">
+            ⚡ Quick Sign In as Demo Student (Alex Morgan)
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" ng-click="closeAuthModal()">Close</button>
+        <button class="btn-primary" ng-click="submitAuth()">
+          {{ authMode === 'login' ? 'Login' : 'Create Account' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" aria-live="polite">
+    <div class="toast" ng-repeat="toast in toasts">
+      <span>{{ toast.message }}</span>
+    </div>
+  </div>
+
+  <!-- Frontend Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

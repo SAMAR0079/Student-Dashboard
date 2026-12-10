@@ -1,0 +1,30 @@
+{
+  "name": "student-productivity-dashboard",
+  "version": "1.0.0",
+  "description": "Modern and responsive Student Productivity Dashboard for college students",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "node scripts/build.js",
+    "preview": "npx serve dist"
+  },
+  "keywords": [
+    "student",
+    "productivity",
+    "dashboard",
+    "angularjs",
+    "express",
+    "mongodb"
+  ],
+  "author": "Computer Engineering Student",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.4"
+  }
+}

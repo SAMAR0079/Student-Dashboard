@@ -1,0 +1,428 @@
+{
+  "users": [
+    {
+      "_id": "user_1",
+      "name": "Alex Morgan",
+      "email": "alex.morgan@college.edu",
+      "password": "password123",
+      "course": "B.Tech Computer Engineering",
+      "semester": "6th Semester",
+      "college": "Apex Institute of Technology",
+      "createdAt": "2026-09-09T13:52:54.309Z"
+    },
+    {
+      "name": "John Doe",
+      "email": "john@college.edu",
+      "password": "securepass123",
+      "course": "Computer Engineering",
+      "semester": "6th",
+      "college": "Apex Tech",
+      "_id": "user_1788962254630_474",
+      "createdAt": "2026-09-09T13:57:34.630Z"
+    }
+  ],
+  "tasks": [
+    {
+      "_id": "task_1",
+      "title": "Complete Unit 2 spatial filtering assignment",
+      "subject": "Digital Image Processing",
+      "priority": "High",
+      "dueDate": "2026-09-12",
+      "status": "In Progress",
+      "completed": false,
+      "userId": "user_1",
+      "createdAt": "2026-09-09T13:52:54.309Z"
+    },
+    {
+      "_id": "task_2",
+      "title": "Review Express router middleware & MongoDB schema notes",
+      "subject": "Internet Programming",
+      "priority": "High",
+      "dueDate": "2026-09-10",
+      "status": "Completed",
+      "completed": true,
+      "userId": "user_1",
+      "createdAt": "2026-09-09T13:52:54.309Z"
+    },
+    {
+      "_id": "task_3",
+      "title": "Prepare SRS document for Agile team review",
+      "subject": "Software Engineering",
+      "priority": "Medium",
+      "dueDate": "2026-09-14",
+      "status": "To Do",
+      "completed": false,
+      "userId": "user_1",
+      "createdAt": "2026-09-09T13:52:54.309Z"
+    },
+    {
+      "_id": "task_4",
+      "title": "Simulate packet routing in Cisco Packet Tracer",
+      "subject": "Computer Networks",
+      "priority": "Low",
+      "dueDate": "2026-09-16",
+      "status": "To Do",
+      "completed": false,
+      "userId": "user_1",
+      "createdAt": "2026-09-09T13:52:54.309Z"
+    },
+    {
+      "_id": "task_5",
+      "title": "Submit Lab experiment 4 on Histogram Equalization",
+      "subject": "Digital Image Processing",
+      "priority": "High",
+      "dueDate": "2026-09-11",
+      "status": "Completed",
+      "completed": true,
+      "userId": "user_1",
+      "createdAt": "2026-09-09T13:52:54.309Z"
+    },
+    {
+      "_id": "task_6",
+      "title": "Solve previous year mid-term papers",
+      "subject": "Internet Programming",
+      "priority": "Medium",
+      "dueDate": "2026-09-15",
+      "status": "Completed",
+      "completed": true,
+      "userId": "user_1",
+      "createdAt": "2026-09-09T13:52:54.309Z"
+    },
+    {
+      "title": "Prepare Viva slides for Computer Networks",
+      "subject": "Computer Networks",
+      "priority": "High",
+      "dueDate": "2026-09-17",
+      "status": "Completed",
+      "completed": true,
+      "_id": "task_1788962241304_58",
+      "createdAt": "2026-09-09T13:57:21.304Z"
+    }
+  ],
+  "subjects": [
+    {
+      "_id": "subj_1",
+      "name": "Digital Image Processing",
+      "attendance": 88,
+      "studyProgress": 80,
+      "pendingAssignments": 2,
+      "upcomingExam": "15 Sept",
+      "color": "#6E8873",
+      "userId": "user_1"
+    },
+    {
+      "_id": "subj_2",
+      "name": "Internet Programming",
+      "attendance": 92,
+      "studyProgress": 85,
+      "pendingAssignments": 1,
+      "upcomingExam": "18 Sept",
+      "color": "#5B7B94",
+      "userId": "user_1"
+    },
+    {
+      "_id": "subj_3",
+      "name": "Software Engineering",
+      "attendance": 84,
+      "studyProgress": 70,
+      "pendingAssignments": 1,
+      "upcomingExam": "22 Sept",
+      "color": "#94806A",
+      "userId": "user_1"
+    },
+    {
+      "_id": "subj_4",
+      "name": "Computer Networks",
+      "attendance": 85,
+      "studyProgress": 65,
+      "pendingAssignments": 0,
+      "upcomingExam": "25 Sept",
+      "color": "#7F789A",
+      "userId": "user_1"
+    }
+  ],
+  "notes": [
+    {
+      "_id": "note_1",
+      "title": "DIP: Histogram Equalization & Spatial Filtering",
+      "content": "Formula: s_k = T(r_k) = (L - 1) * sum_{j=0}^k (n_j / MN). High-boost filtering enhances high frequency components while retaining low frequencies.",
+      "subject": "Digital Image Processing",
+      "isPinned": true,
+      "userId": "user_1",
+      "updatedAt": "2026-09-09T13:52:54.310Z"
+    },
+    {
+      "_id": "note_2",
+      "title": "Express REST & Mongoose Hooks Quick Cheatsheet",
+      "content": "Remember to use next() in custom middleware. Schema.pre(\"save\") is executed prior to validation. Use populate() for foreign key references.",
+      "subject": "Internet Programming",
+      "isPinned": true,
+      "userId": "user_1",
+      "updatedAt": "2026-09-09T13:52:54.310Z"
+    },
+    {
+      "_id": "note_3",
+      "title": "Agile vs Waterfall Tradeoffs for Viva",
+      "content": "Agile is iterative and adapts to changing requirements. Waterfall is sequential with rigid phases. Scrum uses sprints of 2-4 weeks.",
+      "subject": "Software Engineering",
+      "isPinned": false,
+      "userId": "user_1",
+      "updatedAt": "2026-09-09T13:52:54.310Z"
+    },
+    {
+      "title": "CN TCP Header Fields",
+      "content": "Source port, destination port, sequence number, ack number, flags (SYN, ACK, FIN)",
+      "subject": "Computer Networks",
+      "isPinned": true,
+      "updatedAt": "2026-09-09T13:57:21.368Z",
+      "_id": "note_1788962241368_442",
+      "createdAt": "2026-09-09T13:57:21.368Z"
+    }
+  ],
+  "goals": [
+    {
+      "_id": "goal_1",
+      "title": "Complete Unit 2 of DIP (Spatial Filtering & Transforms)",
+      "type": "weekly",
+      "progress": 70,
+      "deadline": "15 September",
+      "userId": "user_1"
+    },
+    {
+      "_id": "goal_2",
+      "title": "Build Complete MEAN Stack CRUD Project",
+      "type": "monthly",
+      "progress": 90,
+      "deadline": "20 September",
+      "userId": "user_1"
+    },
+    {
+      "_id": "goal_3",
+      "title": "Revise 2 chapters of Computer Networks (TCP/IP & OSI)",
+      "type": "daily",
+      "progress": 40,
+      "deadline": "Tonight 10 PM",
+      "userId": "user_1"
+    },
+    {
+      "title": "Complete Chapter 3 IP",
+      "type": "weekly",
+      "progress": 60,
+      "deadline": "20 Sept",
+      "_id": "goal_1788962241362_429",
+      "createdAt": "2026-09-09T13:57:21.362Z"
+    }
+  ],
+  "events": [
+    {
+      "_id": "evt_1",
+      "title": "Digital Image Processing Mid-Term Exam",
+      "type": "exam",
+      "date": "2026-09-15",
+      "time": "10:00 AM",
+      "subject": "Digital Image Processing",
+      "userId": "user_1"
+    },
+    {
+      "_id": "evt_2",
+      "title": "Internet Programming Project Submission",
+      "type": "assignment",
+      "date": "2026-09-18",
+      "time": "04:00 PM",
+      "subject": "Internet Programming",
+      "userId": "user_1"
+    },
+    {
+      "_id": "evt_3",
+      "title": "IEEE Student Chapter Technical Webinar",
+      "type": "event",
+      "date": "2026-09-20",
+      "time": "02:00 PM",
+      "subject": "General",
+      "userId": "user_1"
+    },
+    {
+      "_id": "evt_4",
+      "title": "Software Engineering Sprint Review",
+      "type": "task",
+      "date": "2026-09-22",
+      "time": "11:30 AM",
+      "subject": "Software Engineering",
+      "userId": "user_1"
+    }
+  ],
+  "timetable": [
+    {
+      "_id": "tt_1",
+      "day": "Monday",
+      "time": "09:00 AM - 10:00 AM",
+      "subject": "Digital Image Processing",
+      "room": "Lab 301",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_2",
+      "day": "Monday",
+      "time": "10:00 AM - 11:00 AM",
+      "subject": "Internet Programming",
+      "room": "Lab 204",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_3",
+      "day": "Monday",
+      "time": "11:00 AM - 11:30 AM",
+      "subject": "Morning Tea Break",
+      "room": "Cafeteria",
+      "isBreak": true,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_4",
+      "day": "Monday",
+      "time": "11:30 AM - 12:30 PM",
+      "subject": "Software Engineering",
+      "room": "Room 402",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_5",
+      "day": "Monday",
+      "time": "12:30 PM - 01:30 PM",
+      "subject": "Computer Networks",
+      "room": "Room 405",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_6",
+      "day": "Tuesday",
+      "time": "09:00 AM - 10:00 AM",
+      "subject": "Internet Programming",
+      "room": "Lab 204",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_7",
+      "day": "Tuesday",
+      "time": "10:00 AM - 11:00 AM",
+      "subject": "Digital Image Processing",
+      "room": "Lab 301",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_8",
+      "day": "Tuesday",
+      "time": "11:00 AM - 11:30 AM",
+      "subject": "Tea Break",
+      "room": "Cafeteria",
+      "isBreak": true,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_9",
+      "day": "Tuesday",
+      "time": "11:30 AM - 12:30 PM",
+      "subject": "Software Engineering Lab",
+      "room": "Lab 102",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_10",
+      "day": "Wednesday",
+      "time": "09:00 AM - 10:00 AM",
+      "subject": "Digital Image Processing",
+      "room": "Lab 301",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_11",
+      "day": "Wednesday",
+      "time": "10:00 AM - 11:00 AM",
+      "subject": "Internet Programming",
+      "room": "Lab 204",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_12",
+      "day": "Wednesday",
+      "time": "11:00 AM - 11:30 AM",
+      "subject": "Tea Break",
+      "room": "Cafeteria",
+      "isBreak": true,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_13",
+      "day": "Wednesday",
+      "time": "11:30 AM - 12:30 PM",
+      "subject": "Software Engineering",
+      "room": "Room 402",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_14",
+      "day": "Thursday",
+      "time": "09:00 AM - 10:00 AM",
+      "subject": "Computer Networks",
+      "room": "Room 405",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_15",
+      "day": "Thursday",
+      "time": "10:00 AM - 11:00 AM",
+      "subject": "Internet Programming",
+      "room": "Lab 204",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_16",
+      "day": "Friday",
+      "time": "09:00 AM - 10:00 AM",
+      "subject": "Digital Image Processing",
+      "room": "Lab 301",
+      "isBreak": false,
+      "userId": "user_1"
+    },
+    {
+      "_id": "tt_17",
+      "day": "Friday",
+      "time": "10:00 AM - 11:00 AM",
+      "subject": "Software Engineering",
+      "room": "Room 402",
+      "isBreak": false,
+      "userId": "user_1"
+    }
+  ],
+  "productivity": {
+    "todayStudyMinutes": 230,
+    "streakDays": 7,
+    "subjectStudyTime": {
+      "Digital Image Processing": 110,
+      "Internet Programming": 60,
+      "Software Engineering": 45,
+      "Computer Networks": 15
+    },
+    "weeklyHours": [
+      3.5,
+      4,
+      3.2,
+      4.5,
+      3.4,
+      2.5,
+      3.4
+    ]
+  }
+}
